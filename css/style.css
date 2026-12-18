@@ -342,6 +342,21 @@ a { color: inherit; }
 .about-illustration svg { width: 76px; height: 76px; fill: none; stroke: #1d1d1f; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
 .about-illustration span:nth-child(n+4) svg { width: 76px; }
 
+/* Filled icons (What I bring to the table): solid shapes with white details */
+.about-illustration svg.icon-filled, .strength-icon svg.icon-filled { fill: var(--text); stroke: none; }
+svg.icon-filled .cut { fill: #fff; }
+svg.icon-filled .cut-line { fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Darker grey backdrop with a soft light centre, like apple.com/compliance */
+.about-illustration.is-dark {
+  background: radial-gradient(ellipse 70% 65% at 50% 48%, #e4e4e8 0%, #c9c9ce 45%, #a3a3a8 100%);
+  gap: 22px 26px;
+  padding: 48px 22%;
+}
+.about-illustration.is-dark svg.icon-filled { fill: #333336; width: 68px; height: 68px; }
+.about-illustration.is-dark svg.icon-filled .cut { fill: #d4d4d8; }
+.about-illustration.is-dark svg.icon-filled .cut-line { stroke: #d4d4d8; }
+
 /* The strengths list inside the "More" panel */
 .strengths { list-style: none; padding: 0; margin: 0; display: grid; gap: 28px; }
 .strengths li { display: grid; grid-template-columns: 40px 1fr; gap: 18px; align-items: start; font-size: 19px; line-height: 1.5; color: #333336; }
@@ -748,6 +763,7 @@ a { color: inherit; }
   .about-tile-details { padding: 0 28px 36px; }
   .about-illustration { gap: 20px 28px; }
   .about-illustration svg { width: 60px; height: 60px; }
+  .about-illustration.is-dark svg.icon-filled { width: 54px; height: 54px; }
   .strengths li { font-size: 17px; grid-template-columns: 32px 1fr; gap: 14px; }
   .strength-icon svg { width: 30px; height: 30px; }
   .carousel-track { gap: 12px; }
