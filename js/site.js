@@ -20,6 +20,7 @@
     '.intro > *',
     '.project-head > *',
     '.page > h1',
+    '.page > .lead',
     '.grid > .card',
     '.project-body > :not(.gallery):not(.features)',
     '.gallery > figure',
