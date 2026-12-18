@@ -237,12 +237,84 @@ a { color: inherit; }
 .prose a:hover { text-decoration: underline; }
 .lead { font-size: 21px; line-height: 1.45; color: var(--text) !important; }
 
-/* About me */
-.page .about-intro { max-width: 30ch; margin: -24px 0 72px; font-size: clamp(24px, 3vw, 32px); line-height: 1.25; letter-spacing: -0.02em; font-weight: 600; }
-.prose .strengths { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
-.strengths li { padding: 22px 24px; border-radius: var(--radius); background: var(--surface); }
-.strengths strong { display: block; margin-bottom: 6px; color: var(--text); font-size: 19px; letter-spacing: -0.01em; }
-.prose .closing { margin-top: 56px; font-size: 21px; line-height: 1.45; color: var(--text); }
+/* About me — in the style of apple.com/compliance:
+   a grey header band, then wide tiles (text left, picture right, "More" opens the details) */
+.about-hero { background: var(--surface); padding: 88px 0 80px; text-align: center; }
+.about-hero h1 { margin: 0 0 20px; font-size: clamp(48px, 7vw, 80px); line-height: 1.05; letter-spacing: -0.035em; font-weight: 700; }
+.about-intro { max-width: 34ch; margin: 0 auto; font-size: clamp(21px, 2.4vw, 28px); line-height: 1.3; letter-spacing: -0.015em; font-weight: 500; }
+.about-quote { margin: 48px 0 0; }
+.about-quote p { margin: 0; font-size: clamp(24px, 2.6vw, 32px); line-height: 1.2; letter-spacing: -0.02em; font-weight: 400; }
+.about-quote footer { margin-top: 14px; font-size: 17px; font-weight: 600; }
+
+.about-tiles { display: grid; gap: 56px; max-width: calc(980px + 2 * var(--gutter)); padding-top: 56px; padding-bottom: 96px; }
+
+.about-tile {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 440px;
+  border-radius: 18px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.about-tile-text { display: flex; flex-direction: column; align-items: flex-start; padding: 48px 48px 40px 56px; }
+.about-tile-title { max-width: 12ch; margin: 0 0 14px; font-size: clamp(32px, 3.6vw, 40px); line-height: 1.1; letter-spacing: -0.03em; font-weight: 600; }
+.about-tile-sub { max-width: 26ch; margin: 0; font-size: 19px; line-height: 1.4; color: var(--text); }
+
+/* "⊕ More" at the bottom of the text side */
+.tile-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 17px;
+  cursor: pointer;
+}
+.tile-more svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; transition: transform 0.2s var(--ease); }
+.tile-more:hover svg { transform: scale(1.1); }
+.tile-cta {
+  margin-top: auto;
+  padding: 12px 22px;
+  border-radius: 980px;
+  background: var(--link);
+  color: #fff;
+  font-size: 17px;
+  text-decoration: none;
+}
+.tile-cta:hover { background: #0077ed; }
+
+.about-tile-media { position: relative; min-height: 100%; background: #e8e8ed; }
+.about-tile-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; border-radius: 0; }
+.about-tile-media img.pos-leadership { object-position: 28% 35%; } /* keep Hugo and the screen in view */
+.about-ph { position: absolute; inset: 0; min-height: 0; border-radius: 0; font-size: 15px; line-height: 1.5; }
+.about-ph strong { color: var(--text); }
+
+/* Drawn illustration: dark line icons on a soft grey gradient */
+.about-illustration {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 28px 40px;
+  padding: 48px 15%;
+  background: linear-gradient(160deg, #fafafc 0%, #e3e3e8 100%);
+}
+.about-illustration span { display: grid; place-items: center; }
+.about-illustration svg { width: 76px; height: 76px; fill: none; stroke: #1d1d1f; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+.about-illustration span:nth-child(n+4) svg { width: 76px; }
+
+/* The strengths list inside the "More" panel */
+.strengths { list-style: none; padding: 0; margin: 0; display: grid; gap: 28px; }
+.strengths li { display: grid; grid-template-columns: 40px 1fr; gap: 18px; align-items: start; font-size: 19px; line-height: 1.5; color: #333336; }
+.strengths strong { display: block; margin-bottom: 4px; color: var(--text); font-size: 21px; letter-spacing: -0.015em; }
+.strength-icon svg { width: 36px; height: 36px; fill: none; stroke: var(--text); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.step-dialog .tile-details > p { margin: 0 0 0.9em; font-size: 19px; line-height: 1.5; color: #333336; }
 
 /* ---------- Project page ---------- */
 
@@ -665,6 +737,16 @@ html.dialog-open { overflow: hidden; }
   .gallery, .gallery.cols-3 { --cols: 1; }
   .project-text p { font-size: 17px; }
   .project-nav { grid-template-columns: 1fr; }
+  .about-hero { padding: 64px 0 56px; }
+  .about-tiles { gap: 24px; padding-top: 32px; padding-bottom: 64px; }
+  .about-tile { grid-template-columns: 1fr; min-height: 0; }
+  .about-tile-text { padding: 36px 28px 32px; }
+  .about-tile-text .tile-more, .about-tile-text .tile-cta { margin-top: 28px; }
+  .about-tile-media { min-height: 0; aspect-ratio: 4 / 3; }
+  .about-illustration { gap: 20px 28px; }
+  .about-illustration svg { width: 60px; height: 60px; }
+  .strengths li { font-size: 17px; grid-template-columns: 32px 1fr; gap: 14px; }
+  .strength-icon svg { width: 30px; height: 30px; }
   .carousel-track { gap: 12px; }
   .step-card { height: 520px; padding: 28px 24px 24px; border-radius: 22px; }
   .step-title { font-size: 24px; }

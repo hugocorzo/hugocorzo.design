@@ -26,14 +26,16 @@
     '.gallery > figure',
     '.features > .feature',
     '.project-nav > a',
-    '.page .prose > *'
+    '.page .prose > *',
+    '.about-hero .wrap > *',
+    '.about-tiles > .about-tile'
   ];
   var items = document.querySelectorAll(selectors.join(','));
 
   // Stagger items that sit side by side in a grid
   items.forEach(function (el) {
     var parent = el.parentElement;
-    if (parent.matches('.intro, .project-head')) {
+    if (parent.matches('.intro, .project-head') || parent.closest('.about-hero')) {
       el.style.setProperty('--delay', (Array.prototype.indexOf.call(parent.children, el) * 0.15) + 's');
     } else if (parent.matches('.grid, .gallery, .features, .project-nav')) {
       var style = getComputedStyle(parent);
@@ -184,7 +186,7 @@
     window.addEventListener('resize', update);
     update();
   });
-  /* 6. Process cards: the "+" opens the whole step in a panel ----------------- */
+  /* 6. Panels: process cards ("+") and About me tiles ("More") open their full text */
   var dialog = null;
   var opener = null;
 
@@ -192,7 +194,8 @@
     if (dialog && dialog.open) dialog.close();
   }
 
-  function openStep(card) {
+  // nodes: the pieces to show in the panel; from: the button to return focus to
+  function openPanel(nodes, from) {
     if (!window.HTMLDialogElement) return;
     if (!dialog) {
       dialog = document.createElement('dialog');
@@ -211,20 +214,39 @@
     }
     var body = dialog.querySelector('.step-dialog-body');
     body.innerHTML = '';
-    ['.step-eyebrow', '.step-title', '.step-text', '.step-media'].forEach(function (sel) {
-      var part = card.querySelector(sel);
-      if (part) body.appendChild(part.cloneNode(true));
+    nodes.forEach(function (node) {
+      var copy = node.cloneNode(true);
+      copy.hidden = false;
+      body.appendChild(copy);
     });
     var title = body.querySelector('.step-title');
     if (title) { title.id = 'step-dialog-title'; dialog.setAttribute('aria-labelledby', 'step-dialog-title'); }
-    opener = card.querySelector('.step-more');
+    opener = from;
     document.documentElement.classList.add('dialog-open');
     dialog.showModal();
     body.scrollTop = 0;
   }
 
+  function parts(root, selectors) {
+    return selectors.map(function (sel) { return root.querySelector(sel); }).filter(Boolean);
+  }
+
   document.addEventListener('click', function (event) {
+    // Process cards: the whole card opens the step
     var card = event.target.closest('.step-card');
-    if (card) openStep(card);
+    if (card) {
+      openPanel(parts(card, ['.step-eyebrow', '.step-title', '.step-text', '.step-media']), card.querySelector('.step-more'));
+      return;
+    }
+    // About me tiles: "More" opens the details
+    var more = event.target.closest('.tile-more');
+    if (more) {
+      var tile = more.closest('.about-tile');
+      var nodes = parts(tile, ['.about-tile-title', '.tile-details']);
+      var heading = nodes[0].cloneNode(true);
+      heading.className = 'step-title';
+      nodes[0] = heading;
+      openPanel(nodes, more);
+    }
   });
 })();
