@@ -15,8 +15,8 @@ avoid jargon, and say exactly what to click in VS Code / GitHub.
 - Home page (`index.html`) holds the Work grid. `work/` and `contact/` just redirect to home
   (kept so old links still work).
 - There is no contact form: the "Email me" link in the header is `mailto:hello@hugocorzo.design`.
-  `js/site.js` (loaded on every page: scroll animations, image zoom, header) also copies the address and shows an "Email address copied"
-  message, for visitors with no email app set up. New pages need the same `<script>` line in `<head>`.
+  `js/site.js` (loaded on every page: scroll animations, image zoom, header) stops it opening an email app:
+  clicking only copies the address and shows an "Email address copied" message below the link. New pages need the same `<script>` line in `<head>`.
 - Project pages: `<slug>/index.html`; their images go in `<slug>/images/`.
   Grid cover image: `<slug>/images/cover.jpg`.
 - Grey `<div class="ph">` boxes are placeholders, to be replaced by `<img>` tags.
@@ -24,8 +24,8 @@ avoid jargon, and say exactly what to click in VS Code / GitHub.
   content fades up on scroll, click an image to enlarge). All of it is in `css/style.css` + `js/site.js`.
 - Project content building blocks (inside `<div class="project-body">`):
   `.project-text` (text), `<figure>` (one image), `.gallery.cols-2|3|4` (grid of similar images),
-  `.project-row` (image beside text), `.features` > `.feature` (small illustration tiles),
-  `.process` (numbered steps), `.scroll-frame` (very tall screenshot, scrolls inside a frame).
+  `.project-row` (image beside text), `.features` > `.feature` (icon tiles, support.apple.com style),
+  `.carousel` > `.step-card` (the process steps: swipeable cards; the "+" opens the full step in a panel, see `js/site.js`), `.scroll-frame` (very tall screenshot, scrolls inside a frame).
 - Generic images (label cards, process strips, "CLIENT"-style icon headings) were replaced by real
   text; their image files are still in each `images/` folder but unused. `illus-NN.jpg` are cropped
   illustrations. Project pages were generated from the old site by `_archive/build_pages.py`.

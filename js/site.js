@@ -2,7 +2,7 @@
    1. Header gets a thin line once you scroll
    2. Content fades and rises into view as you scroll (Apple-style)
    3. Click a project image to see it large
-   4. "Email me" also copies the address (many computers have no email app set up) */
+   4. "Email me" copies the address (it never opens an email app) */
 
 (function () {
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -63,7 +63,9 @@
   var zoomable = document.querySelectorAll(
     '.project-body figure:not(.illustration):not(.scroll-frame):not(.project-video) img'
   );
-  zoomable.forEach(function (img) { img.classList.add('zoomable'); });
+  zoomable.forEach(function (img) {
+    if (!img.closest('.carousel')) img.classList.add('zoomable'); // carousel cards open their own panel
+  });
 
   var box = null;
   function closeBox() {
@@ -97,6 +99,7 @@
   document.addEventListener('click', function (event) {
     var link = event.target.closest('a[href^="mailto:"]');
     if (!link) return;
+    event.preventDefault(); // only copy the address, never open an email app
 
     var address = link.getAttribute('href').slice(7).split('?')[0];
 
@@ -124,13 +127,104 @@
       toast.hideTimer = setTimeout(function () { toast.classList.remove('is-visible'); }, 4000);
     }
 
+    // Older or stricter browsers: copy through a hidden text box instead
+    function copyFallback() {
+      var box = document.createElement('textarea');
+      box.value = address;
+      box.setAttribute('readonly', '');
+      box.style.position = 'fixed';
+      box.style.opacity = '0';
+      document.body.appendChild(box);
+      box.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(box);
+      show(ok ? 'Email address copied: ' + address : 'Email me at ' + address);
+    }
+
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(address).then(
         function () { show('Email address copied: ' + address); },
-        function () { show('Email me at ' + address); }
+        copyFallback
       );
     } else {
-      show('Email me at ' + address);
+      copyFallback();
     }
+  });
+  /* 5. Process carousel: arrow buttons and keyboard ---------------------------- */
+  document.querySelectorAll('.carousel').forEach(function (carousel) {
+    var track = carousel.querySelector('.carousel-track');
+    var prev = carousel.querySelector('.paddle-prev');
+    var next = carousel.querySelector('.paddle-next');
+    if (!track || !prev || !next) return;
+
+    function step() {
+      var card = track.querySelector('.step-card');
+      var gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      return card ? card.getBoundingClientRect().width + gap : track.clientWidth * 0.8;
+    }
+    function go(direction) {
+      track.scrollBy({ left: direction * step(), behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
+    function update() {
+      var max = track.scrollWidth - track.clientWidth - 2;
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft >= max;
+      // Hide the buttons when every card already fits on screen
+      carousel.querySelector('.carousel-paddles').hidden = max <= 0;
+    }
+
+    prev.addEventListener('click', function () { go(-1); });
+    next.addEventListener('click', function () { go(1); });
+    track.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+    });
+    track.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  });
+  /* 6. Process cards: the "+" opens the whole step in a panel ----------------- */
+  var dialog = null;
+  var opener = null;
+
+  function closeStep() {
+    if (dialog && dialog.open) dialog.close();
+  }
+
+  function openStep(card) {
+    if (!window.HTMLDialogElement) return;
+    if (!dialog) {
+      dialog = document.createElement('dialog');
+      dialog.className = 'step-dialog';
+      dialog.innerHTML = '<button class="step-close" type="button" aria-label="Close">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+        '<div class="step-dialog-body"></div>';
+      document.body.appendChild(dialog);
+      dialog.querySelector('.step-close').addEventListener('click', closeStep);
+      // Click on the dimmed background closes it
+      dialog.addEventListener('click', function (e) { if (e.target === dialog) closeStep(); });
+      dialog.addEventListener('close', function () {
+        document.documentElement.classList.remove('dialog-open');
+        if (opener) opener.focus();
+      });
+    }
+    var body = dialog.querySelector('.step-dialog-body');
+    body.innerHTML = '';
+    ['.step-eyebrow', '.step-title', '.step-text', '.step-media'].forEach(function (sel) {
+      var part = card.querySelector(sel);
+      if (part) body.appendChild(part.cloneNode(true));
+    });
+    var title = body.querySelector('.step-title');
+    if (title) { title.id = 'step-dialog-title'; dialog.setAttribute('aria-labelledby', 'step-dialog-title'); }
+    opener = card.querySelector('.step-more');
+    document.documentElement.classList.add('dialog-open');
+    dialog.showModal();
+    body.scrollTop = 0;
+  }
+
+  document.addEventListener('click', function (event) {
+    var card = event.target.closest('.step-card');
+    if (card) openStep(card);
   });
 })();
