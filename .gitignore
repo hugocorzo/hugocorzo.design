@@ -1,0 +1,7 @@
+.DS_Store
+
+# Full-size backup of the old Adobe Portfolio site (kept on this computer, not published)
+_archive/
+
+# Local editor / Claude settings
+.claude/
