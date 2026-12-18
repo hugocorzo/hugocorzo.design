@@ -25,13 +25,15 @@ avoid jargon, and say exactly what to click in VS Code / GitHub.
 - Project content building blocks (inside `<div class="project-body">`):
   `.project-text` (text), `<figure>` (one image), `.gallery.cols-2|3|4` (grid of similar images),
   `.project-row` (image beside text), `.features` > `.feature` (icon tiles, support.apple.com style),
-  `.carousel` > `.step-card` (the process steps: swipeable cards; the "+" opens the full step in a panel, see `js/site.js`), `.scroll-frame` (very tall screenshot, scrolls inside a frame).
+  `.carousel` > `.step-card` (the process steps: swipeable cards; the "+" shows the full text in the card in place of the picture), `.scroll-frame` (very tall screenshot, scrolls inside a frame).
 - Generic images (label cards, process strips, "CLIENT"-style icon headings) were replaced by real
   text; their image files are still in each `images/` folder but unused. `illus-NN.jpg` are cropped
   illustrations. Project pages were generated from the old site by `_archive/build_pages.py`.
 - Links are relative (`../about-me/`) so the site also works on the github.io address.
 
 ## Rules when editing
+- No pop-ups for text: "More"/"+" buttons show the extra text in place (`.is-open`), and only exist where
+  there is more to read. Image zoom (click an image) is the only overlay.
 - The header and footer are copied in every page. A change to them must be made in ALL pages.
 - Project order is set in two places: the grid in `index.html` and the
   Previous/Next links at the bottom of each project page. Keep them in step.

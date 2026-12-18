@@ -186,67 +186,30 @@
     window.addEventListener('resize', update);
     update();
   });
-  /* 6. Panels: process cards ("+") and About me tiles ("More") open their full text */
-  var dialog = null;
-  var opener = null;
-
-  function closeStep() {
-    if (dialog && dialog.open) dialog.close();
-  }
-
-  // nodes: the pieces to show in the panel; from: the button to return focus to
-  function openPanel(nodes, from) {
-    if (!window.HTMLDialogElement) return;
-    if (!dialog) {
-      dialog = document.createElement('dialog');
-      dialog.className = 'step-dialog';
-      dialog.innerHTML = '<button class="step-close" type="button" aria-label="Close">' +
-        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
-        '<div class="step-dialog-body"></div>';
-      document.body.appendChild(dialog);
-      dialog.querySelector('.step-close').addEventListener('click', closeStep);
-      // Click on the dimmed background closes it
-      dialog.addEventListener('click', function (e) { if (e.target === dialog) closeStep(); });
-      dialog.addEventListener('close', function () {
-        document.documentElement.classList.remove('dialog-open');
-        if (opener) opener.focus();
-      });
-    }
-    var body = dialog.querySelector('.step-dialog-body');
-    body.innerHTML = '';
-    nodes.forEach(function (node) {
-      var copy = node.cloneNode(true);
-      copy.hidden = false;
-      body.appendChild(copy);
-    });
-    var title = body.querySelector('.step-title');
-    if (title) { title.id = 'step-dialog-title'; dialog.setAttribute('aria-labelledby', 'step-dialog-title'); }
-    opener = from;
-    document.documentElement.classList.add('dialog-open');
-    dialog.showModal();
-    body.scrollTop = 0;
-  }
-
-  function parts(root, selectors) {
-    return selectors.map(function (sel) { return root.querySelector(sel); }).filter(Boolean);
+  /* 6. "More" buttons: show the full text in place of the picture (no pop-ups) -------
+     Process cards (".step-card" with a "+") and About me tiles (".about-tile").
+     The button only exists where there is more to read. */
+  function toggle(box, button, labelEl) {
+    var open = !box.classList.contains('is-open');
+    var name = button.getAttribute('aria-label').replace(/^(More about|Close): /, '');
+    box.classList.toggle('is-open', open);
+    button.setAttribute('aria-expanded', open);
+    button.setAttribute('aria-label', (open ? 'Close: ' : 'More about: ') + name);
+    if (labelEl) labelEl.textContent = open ? 'Close' : 'More';
+    var details = document.getElementById(button.getAttribute('aria-controls'));
+    if (details && details.classList.contains('about-tile-details')) details.setAttribute('aria-hidden', !open);
   }
 
   document.addEventListener('click', function (event) {
-    // Process cards: the whole card opens the step
-    var card = event.target.closest('.step-card');
+    // Process card: the "+" or a click anywhere on a closed card
+    var card = event.target.closest('.step-card.has-more');
     if (card) {
-      openPanel(parts(card, ['.step-eyebrow', '.step-title', '.step-text', '.step-media']), card.querySelector('.step-more'));
+      var plus = card.querySelector('.step-more');
+      if (event.target.closest('.step-more') || !card.classList.contains('is-open')) toggle(card, plus);
       return;
     }
-    // About me tiles: "More" opens the details
+    // About me tile: "More" / "Close"
     var more = event.target.closest('.tile-more');
-    if (more) {
-      var tile = more.closest('.about-tile');
-      var nodes = parts(tile, ['.about-tile-title', '.tile-details']);
-      var heading = nodes[0].cloneNode(true);
-      heading.className = 'step-title';
-      nodes[0] = heading;
-      openPanel(nodes, more);
-    }
+    if (more) toggle(more.closest('.about-tile'), more, more.querySelector('.tile-more-label'));
   });
 })();
